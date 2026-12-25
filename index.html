@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golpe Não</title>
+<style>
+body{font:17px/1.5 system-ui,sans-serif;max-width:36rem;margin:0 auto;padding:16px;background:#fff;color:#111}
+textarea{width:100%;box-sizing:border-box;min-height:9rem;font:inherit;padding:10px}
+button{font:inherit;width:100%;padding:12px;margin-top:8px;background:#0b6e4f;color:#fff;border:0;border-radius:8px}
+#resultado{margin-top:16px}
+small{color:#555}
+@media (prefers-color-scheme:dark){body{background:#151515;color:#eee}textarea{background:#222;color:#eee}small{color:#aaa}}
+</style>
+</head>
+<body>
+<h1>Golpe Não</h1>
+<p>Cole a mensagem suspeita. Ela é analisada no seu aparelho e não é enviada a ninguém.</p>
+<label for="msg">Mensagem</label>
+<textarea id="msg"></textarea>
+<button id="btn">Verificar</button>
+<div id="resultado" aria-live="polite"></div>
+<h2>Já caiu no golpe?</h2>
+<ol>
+<li>Pare de responder.</li>
+<li>Se fez um Pix, conteste no app do banco (MED) o quanto antes. Em dezembro de 2026, o prazo era de 80 dias; a devolução não é garantida.</li>
+<li>Se usou cartão, bloqueie e conteste a compra.</li>
+<li>Troque suas senhas em um aparelho seguro.</li>
+<li>Guarde as provas e registre um boletim de ocorrência.</li>
+<li>Desconfie de quem cobrar para recuperar o dinheiro.</li>
+</ol>
+<p><small>Esta ferramenta procura sinais comuns e pode errar. Na dúvida, confirme por um canal oficial que você já conhece.</small></p>
+<script>
+const SINAIS = [
+  [/urgente|imediat|agora mesmo|ultimas? horas?|expira|so hoje/, "Pressa para você decidir", 1],
+  [/bloquead|suspens|negativad|processo|multa|cancelad/, "Ameaça de bloqueio, multa ou cancelamento", 1],
+  [/premio|sorteio|voce ganhou|foi contemplad|gratis|resgat/, "Prêmio ou vantagem inesperada", 2],
+  [/\b(senha|token|cvv)\b|codigo (de verificacao|que|recebido|enviado)/, "Fala em senha ou código", 2],
+  [/\bpix\b|transferencia|deposit|boleto|taxa/, "Fala em pagamento", 1],
+  [/(novo|troquei (de|o)|mudei (de|o)) (numero|telefone)/, "Aviso de número novo", 2],
+  [/instale|baixe|\.apk\b|anydesk|teamviewer/, "Pede para instalar um aplicativo", 2],
+  [/https?:\/\/|www\.|bit\.ly|clique (aqui|no link)/, "Tem link: não abra sem conferir", 1]
+];
+function analisar(texto){
+  const t = texto.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const achados = SINAIS.filter(s => s[0].test(t));
+  const pontos = achados.reduce((n,s) => n + s[2], 0);
+  const veredito = pontos >= 3 ? "Provável golpe" : pontos > 0 ? "Suspeito: confira antes" : "Nenhum sinal conhecido (isso não garante que é seguro)";
+  return {veredito, sinais: achados.map(s => s[1])};
+}
+if (typeof document !== "undefined") {
+  document.getElementById("btn").onclick = () => {
+    const area = document.getElementById("resultado");
+    const texto = document.getElementById("msg").value.trim();
+    area.textContent = "";
+    if (!texto) { area.textContent = "Cole uma mensagem primeiro."; return; }
+    const r = analisar(texto);
+    const h = document.createElement("h2"); h.textContent = r.veredito;
+    const ul = document.createElement("ul");
+    r.sinais.forEach(s => { const li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+    area.append(h, ul);
+  };
+}
+</script>
+</body>
+</html>
